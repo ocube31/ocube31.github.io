@@ -4,6 +4,7 @@ import datetime
 import json
 import re
 import subprocess
+import shutil
 import sys
 import tempfile
 import uuid
@@ -12,18 +13,34 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = 'ocube31/ocube31.github.io'
-HOST = '127.0.0.1:47942'
+HOST = '127.0.0.1:47943'
 
 
 def render(data, key):
     if 'css' in data:
+        layout = data.get('layout', {})
+        for mode, entries in layout.items():
+            if mode not in ('small','large'):
+                raise ValueError()
+            for name, values in entries.items():
+                if name not in ('archive-title','category-menu','archive-calendar') and not re.fullmatch(
+                        r'/[a-zA-Z0-9_./%~-]{1,500}', name):
+                    raise ValueError()
+                x,y,scale = values
+                if not all(type(v) in (int,float) for v in values) or not (
+                        -80 <= x <= 80 and -500 <= y <= 500 and 60 <= scale <= 130):
+                    raise ValueError()
+        files = {'_data/owner_layout.json': (json.dumps(layout,indent=2)+'\n').encode()}
         css = data['css']
+        if css is None:
+            return files
         pattern = (r'\.post-card-title \{ color: #[a-f0-9]{6}; font-size: '
                    r'(?:1[2-9]|[23][0-9]|40)px; \}\n\.post-grid \{ gap: '
                    r'(?:[0-9]|[1-5][0-9]|6[0-4])px; \}')
         if css != '' and not re.fullmatch(pattern, css):
             raise ValueError()
-        return {'assets/owner.css': (css+'\n').encode()}
+        files['assets/owner.css'] = (css+'\n').encode()
+        return files
     title = data['title'].strip()
     category = data['category']
     if (not title or len(title)>120 or re.search(r'[<>{}\x00-\x1f]', title)
@@ -81,7 +98,12 @@ def publish(data):
 
 class Editor(SimpleHTTPRequestHandler):
     def __init__(self,*args):
-        super().__init__(*args,directory=str(ROOT/'_site'))
+        super().__init__(*args,directory=str(ROOT/'_admin_site'))
+
+    def do_GET(self):
+        if self.headers.get('Host') != HOST:
+            return self.send_error(403)
+        super().do_GET()
 
     def end_headers(self):
         if '--publish' in sys.argv: self.send_header('X-Frame-Options','DENY')
@@ -92,13 +114,20 @@ class Editor(SimpleHTTPRequestHandler):
         if (sys.argv[1:] != ['--publish'] or self.path != '/publish'
                 or self.headers.get('Host') != HOST
                 or self.headers.get('Origin') != 'http://'+HOST
+                or self.headers.get('X-Owner-Editor') != 'publish'
+                or self.headers.get('Sec-Fetch-Site','same-origin') != 'same-origin'
                 or self.headers.get('Content-Type') != 'application/json'):
             return self.send_error(403)
         try:
             length = int(self.headers['Content-Length'])
             if not 0 < length <= 24000000:
                 return self.send_error(413)
-            result = publish(json.loads(self.rfile.read(length)))
+            data = json.loads(self.rfile.read(length))
+            files = render(data, 'preview')
+            print('발행 요청', ascii(data.get('title','design')), len(files), 'files')
+            if input('공개 브랜치와 PR을 만들려면 PUBLISH 입력 > ') != 'PUBLISH':
+                return self.send_error(403)
+            result = publish(data)
         except Exception:
             return self.send_error(400)
         self.send_response(200)
@@ -107,4 +136,15 @@ class Editor(SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    HTTPServer(('127.0.0.1',47942),Editor).serve_forever()
+    # Build from a private copy so Pages never sees the editor routes.
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder)/'source'
+        shutil.copytree(ROOT,source,ignore=shutil.ignore_patterns(
+            '.git','_site','_admin_site','.jekyll-cache','vendor','_tools'))
+        shutil.copytree(ROOT/'_tools/admin',source,dirs_exist_ok=True)
+        config = source/'_config.yml'
+        with config.open('a') as f:
+            f.write('\nlocal_editor: true\n')
+        subprocess.run(['bundle','exec','jekyll','build','--source',str(source),
+                        '--destination',str(ROOT/'_admin_site')],cwd=ROOT,check=True)
+    HTTPServer(('127.0.0.1',47943),Editor).serve_forever()

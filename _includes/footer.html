@@ -7,6 +7,28 @@
     </div>
   </div>
 </footer>
-{% if page.url == "/" or page.url == "/write/" %}
-{% include owner.html %}
+{% if page.url == "/" %}
+<link rel="stylesheet" href="/assets/owner.css">
+{% unless site.local_editor %}
+{% if site.data.owner_layout %}
+<style>
+{% for mode in site.data.owner_layout %}
+@media ({% if mode[0] == 'small' %}max-width:768px{% else %}min-width:769px{% endif %}) {
+  {% for item in mode[1] %}
+  {% assign first = item[0] | slice: 0 %}
+  {% if first == '/' %}.post-card[href="{{ item[0] }}"]{% else %}.{{ item[0] }}{% endif %} {
+    translate: {{ item[1][0] }}vw {{ item[1][1] }}px;
+    scale: {{ item[1][2] | divided_by: 100.0 }};
+  }
+  {% endfor %}
+}
+{% endfor %}
+</style>
+{% endif %}
+{% endunless %}
+{% endif %}
+{% if site.local_editor %}
+  {% if page.url == "/" or page.url == "/write/" %}
+    {% include owner.html %}
+  {% endif %}
 {% endif %}

@@ -1,4 +1,3 @@
-<link rel="stylesheet" href="/assets/owner.css">
 <style>
 #tools {position:fixed;right:16px;bottom:16px;z-index:9999;text-align:right}
 #tools section,#writer {background:white;color:#283b46;padding:20px;border:1px solid #ccdadd;border-radius:16px;text-align:left}
@@ -9,20 +8,37 @@
 #writer img {width:100%;border-radius:8px}
 #writer label,#tools label {display:block;margin:12px 0}
 #writer article {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+.arranging :is(.archive-title,.category-menu,.archive-calendar,.post-card) {cursor:move;touch-action:none;user-select:none;outline:1px dashed #588e94;transition:none}
+.arranging .post-card:hover {transform:none}
+#resize-frame {position:fixed;z-index:9998;outline:2px solid #217b84;pointer-events:none}
+#resize-frame span {position:absolute;width:22px;height:22px;border-radius:50%;background:#217b84;border:3px solid white;pointer-events:auto;touch-action:none;cursor:nwse-resize}
+#resize-frame [data-corner^=n] {top:-14px}
+#resize-frame [data-corner^=s] {bottom:-14px}
+#resize-frame [data-corner$=e] {right:-14px}
+#resize-frame [data-corner$=w] {left:-14px}
+#resize-frame :is([data-corner=ne],[data-corner=sw]) {cursor:nesw-resize}
+#panel.collapsed {display:none}
+#tools button[hidden], #panel[hidden] ~ #fold, #panel:not([hidden]) ~ a {display:none}
+#tools summary {cursor:pointer;font-weight:bold}
+#tools {max-width:calc(100vw - 24px);right:10px}
+#tools section {padding:12px;font-size:14px}
 </style>
 {% if page.url == "/" %}
 <div id="tools">
-<section hidden id="panel">
-<strong>첫 화면 디자인</strong>
+<section hidden id="panel" data-layout='{{ site.data.owner_layout | jsonify | escape }}'>
+드래그로 이동 · 모서리로 확대/축소<br>
+<small>모바일과 PC 배치는 따로 저장됩니다.</small>
+<details><summary>색상 · 글꼴 · 간격</summary>
 <label>글 제목 색 <input type="color" id="ink"></label>
 <label>글 제목 크기 <input type="range" min="12" max="40" id="size"></label>
 <label>카드 간격 <input type="range" min="0" max="64" id="gap"></label>
 <label>CSS 직접 편집 · 아래 세 규칙의 값만 변경
 <textarea rows="6" id="rules" spellcheck="false"></textarea></label>
-<button id="reset">기본값</button><button id="save">저장 · 발행 요청</button>
+</details><button id="reset">기본값</button><button id="save">저장 · 발행 요청</button>
 <p role="status"></p>
 </section>
-<a href="/write/">글쓰기</a><button id="toggle">디자인 편집</button>
+<button id="fold">설정 접기</button><a href="/write/">글쓰기</a><button id="toggle">디자인 편집</button>
 </div>
+<script src="/assets/layout.js" defer></script>
 {% endif %}
 <script src="/assets/owner.js" defer></script>

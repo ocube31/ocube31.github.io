@@ -1,29 +1,18 @@
 (() => {
   const $ = id => document.getElementById(id)
   const status = document.querySelector('#writer [role=status], #panel [role=status]')
-  const local = 'http://127.0.0.1:47942'
-  const hint = '소유자 Mac에서 편집 서버를 실행하고 로컬 화면에서 작성하세요. PR 병합 후 공개됩니다.'
+  const local = 'http://127.0.0.1:47943'
   function explain() {
-    if (location.origin === local) {
-      status.textContent = "미리보기 전용 서버에서는 발행할 수 없습니다. 발행 서버에서는 PR 병합 후 공개됩니다."
-      return
-    }
-    status.textContent = hint
-    const link = document.createElement('a')
-    link.href = local + location.pathname
-    link.textContent = '로컬 화면 열기'
-    link.target = '_blank'
-    link.rel = 'noopener'
-    status.append(link)
+    status.textContent = 'Mac 관리자 · 미리보기 서버는 발행이 차단됩니다. 발행 모드는 터미널 확인 후 PR을 만듭니다.'
   }
   explain()
   async function publish(data) {
     if (location.origin !== local) return explain()
     if (!confirm('사진과 내용이 공개 저장소에 올라갑니다. 발행 PR을 만들까요?')) return
     $('save').disabled = true
-    status.textContent = '처리 중…'
+    status.textContent = 'Mac 터미널에서 요청을 확인하세요.'
     try {
-      const result = await fetch('/publish', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)})
+      const result = await fetch('/publish', {method:'POST', headers:{'X-Owner-Editor':'publish','Content-Type':'application/json'}, body:JSON.stringify(data)})
       if (!result.ok) throw Error()
       const url = await result.text()
       if (!url.startsWith('https://github.com/ocube31/ocube31.github.io/pull/')) throw Error()
@@ -64,6 +53,7 @@
     $('toggle').onclick = () => {
       $('panel').hidden = !$('panel').hidden
       $('toggle').textContent = $('panel').hidden ? '디자인 편집' : '취소 · 닫기'
+      ownerLayout.toggle()
       sheet.disabled = false
       initialize()
     }
@@ -72,9 +62,10 @@
     $('reset').onclick = () => {
       document.querySelector('link[href="/assets/owner.css"]').disabled = true
       initialize()
+      ownerLayout.reset()
       style.textContent = ' '
     }
-    $('save').onclick = () => publish({css:style.textContent === ' ' ? '' : format()})
+    $('save').onclick = () => publish({layout:ownerLayout.read(), css:style.textContent === ' ' ? '' : style.textContent || null})
     return
   }
   const photos = []
