@@ -66,6 +66,8 @@ layout: default
   <div class="calendar-grid" id="mini-calendar-grid"></div>
 </div>
 
+{% include home-visitors.html %}
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const postsByDate = {
