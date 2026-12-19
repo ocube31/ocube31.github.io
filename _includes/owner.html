@@ -5,6 +5,13 @@
 #tools button,#tools a,#writer button {background:#244650;color:white;border:none;border-radius:22px;padding:9px 15px;font:14px sans-serif;cursor:pointer;display:inline-block;margin:4px}
 #tools .write-link,#tools #toggle {background:var(--post-card-background);color:#2f2f2f;opacity:.7}
 #tools .write-link:focus-visible,#tools #toggle:focus-visible {outline:2px solid #244650;outline-offset:2px;opacity:1}
+@media (hover: hover) and (pointer: fine) {
+  #tools :is(.write-link,#toggle):hover {opacity:1;box-shadow:0 4px 12px #18334433}
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #tools :is(.write-link,#toggle) {transition:transform .2s ease,opacity .2s ease,box-shadow .2s ease}
+  #tools :is(.write-link,#toggle):hover {transform:translateY(-3px)}
+}
 #tools textarea,#writer textarea,#writer input:not([type=file]) {box-sizing:border-box;width:100%;padding:12px;border:1px solid #bed0d4;border-radius:8px;font-size:16px}
 #writer {max-width:580px;margin:120px auto}
 #writer img {width:100%;border-radius:8px}
