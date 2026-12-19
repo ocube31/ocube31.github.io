@@ -52,7 +52,7 @@
     }
     $('toggle').onclick = () => {
       $('panel').hidden = !$('panel').hidden
-      $('toggle').textContent = $('panel').hidden ? '디자인 편집' : '취소 · 닫기'
+      $('toggle').textContent = $('panel').hidden ? 'edit' : '취소 · 닫기'
       ownerLayout.toggle()
       sheet.disabled = false
       initialize()

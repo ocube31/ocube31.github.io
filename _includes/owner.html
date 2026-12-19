@@ -3,6 +3,8 @@
 #tools section,#writer {background:white;color:#283b46;padding:20px;border:1px solid #ccdadd;border-radius:16px;text-align:left}
 #tools section {width:min(320px,75vw);max-height:65vh;overflow:auto;box-shadow:0 8px 36px #18334422}
 #tools button,#tools a,#writer button {background:#244650;color:white;border:none;border-radius:22px;padding:9px 15px;font:14px sans-serif;cursor:pointer;display:inline-block;margin:4px}
+#tools .write-link,#tools #toggle {background:var(--post-card-background);color:#2f2f2f;opacity:.7}
+#tools .write-link:focus-visible,#tools #toggle:focus-visible {outline:2px solid #244650;outline-offset:2px;opacity:1}
 #tools textarea,#writer textarea,#writer input:not([type=file]) {box-sizing:border-box;width:100%;padding:12px;border:1px solid #bed0d4;border-radius:8px;font-size:16px}
 #writer {max-width:580px;margin:120px auto}
 #writer img {width:100%;border-radius:8px}
@@ -37,7 +39,7 @@
 </details><button id="reset">기본값</button><button id="save">저장 · 발행 요청</button>
 <p role="status"></p>
 </section>
-<button id="fold">설정 접기</button><a href="/write/">글쓰기</a><button id="toggle">디자인 편집</button>
+<button id="fold">설정 접기</button><a class="write-link" href="/write/" aria-label="글쓰기">+</a><button id="toggle">edit</button>
 </div>
 <script src="/assets/layout.js" defer></script>
 {% endif %}
