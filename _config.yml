@@ -29,6 +29,7 @@ twitter_username: jekyllrb
 github_username:  jekyll
 
 # Build settings
+lang: ko-KR
 theme: minima
 plugins:
   - jekyll-feed
