@@ -89,6 +89,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const mouse = { x: -9999, y: -9999, active: false };
 
   const STAR_SRC = "{{ '/assets/star.png' | relative_url }}";
+  const starHues = [0, 55, 105, 155, 205, 250, 310];
   const CLICK_SOUND_SRC = "{{ '/assets/click.mp3' | relative_url }}";
 
   const clickSound = new Audio(CLICK_SOUND_SRC);
@@ -125,7 +126,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function applyGlow(s) {
     if (!mouse.active) {
-      s.el.style.filter = "";
+      s.el.style.filter = s.tint;
       return;
     }
 
@@ -139,11 +140,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (dist < glowRadius) {
       const intensity = (glowRadius - dist) / glowRadius;
       s.el.style.filter = `
+        ${s.tint}
         drop-shadow(0 0 ${16 * intensity}px rgba(120, 200, 255, ${0.6 * intensity}))
         brightness(${1 + intensity * 0.45})
       `;
     } else {
-      s.el.style.filter = "";
+      s.el.style.filter = s.tint;
     }
   }
 
@@ -197,6 +199,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const starData = {
       el: star,
+      tint: `hue-rotate(${starHues[i % starHues.length]}deg)`,
       x: isMobile
         ? randomBetween(mobileSidePad, Math.max(mobileSidePad, window.innerWidth - size - mobileSidePad))
         : randomBetween(0, window.innerWidth - size),
