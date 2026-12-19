@@ -1,0 +1,17 @@
+---
+layout: default
+permalink: /write/
+---
+<div id="writer">
+<a href="/">← 목록</a>
+<h1>새 글 쓰기</h1>
+<label>제목<input id="heading" maxlength="120"></label>
+<label>분류 <select id="group"><option>diary</option><option>archive</option><option>food</option></select></label>
+<label>본문 · 일반 텍스트<textarea rows="10" id="copy"></textarea></label>
+<label>커서 위치에 사진 추가 · 첫 사진이 표지가 됩니다
+<input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<small>사진 표시 [사진1]을 옮기거나 지워 위치를 바꾸거나 제외하세요. 창을 닫으면 작성 내용은 사라집니다.</small>
+<p><button id="preview">미리보기</button><button id="save" disabled>발행 요청</button></p>
+<p role="status"></p>
+<article></article>
+</div>

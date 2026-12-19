@@ -7,3 +7,6 @@
     </div>
   </div>
 </footer>
+{% if page.url == "/" or page.url == "/write/" %}
+{% include owner.html %}
+{% endif %}

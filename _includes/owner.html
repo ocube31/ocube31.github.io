@@ -1,0 +1,28 @@
+<link rel="stylesheet" href="/assets/owner.css">
+<style>
+#tools {position:fixed;right:16px;bottom:16px;z-index:9999;text-align:right}
+#tools section,#writer {background:white;color:#283b46;padding:20px;border:1px solid #ccdadd;border-radius:16px;text-align:left}
+#tools section {width:min(320px,75vw);max-height:65vh;overflow:auto;box-shadow:0 8px 36px #18334422}
+#tools button,#tools a,#writer button {background:#244650;color:white;border:none;border-radius:22px;padding:9px 15px;font:14px sans-serif;cursor:pointer;display:inline-block;margin:4px}
+#tools textarea,#writer textarea,#writer input:not([type=file]) {box-sizing:border-box;width:100%;padding:12px;border:1px solid #bed0d4;border-radius:8px;font-size:16px}
+#writer {max-width:580px;margin:120px auto}
+#writer img {width:100%;border-radius:8px}
+#writer label,#tools label {display:block;margin:12px 0}
+#writer article {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+</style>
+{% if page.url == "/" %}
+<div id="tools">
+<section hidden id="panel">
+<strong>첫 화면 디자인</strong>
+<label>글 제목 색 <input type="color" id="ink"></label>
+<label>글 제목 크기 <input type="range" min="12" max="40" id="size"></label>
+<label>카드 간격 <input type="range" min="0" max="64" id="gap"></label>
+<label>CSS 직접 편집 · 아래 세 규칙의 값만 변경
+<textarea rows="6" id="rules" spellcheck="false"></textarea></label>
+<button id="reset">기본값</button><button id="save">저장 · 발행 요청</button>
+<p role="status"></p>
+</section>
+<a href="/write/">글쓰기</a><button id="toggle">디자인 편집</button>
+</div>
+{% endif %}
+<script src="/assets/owner.js" defer></script>
