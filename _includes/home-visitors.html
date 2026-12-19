@@ -1,0 +1,26 @@
+<p id="home-visitors" hidden style="text-align:center;font-size:.875rem;margin:2rem 0 1rem" title="한국 시간 기준 브라우저당 하루 한 번, 전체는 집계 시작일부터 일별 방문자 수의 합계입니다."></p>
+<script>
+(async () => {
+  const endpoint = {{ site.home_visitors_url | default: "" | jsonify }};
+  if (!endpoint || location.origin !== "https://ocube31.github.io") return;
+  try {
+    const day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    const saved = JSON.parse(localStorage.getItem("home-visit"));
+    const token = saved?.day === day ? saved.token : crypto.randomUUID();
+    localStorage.setItem("home-visit", JSON.stringify({day, token}));
+    const response = await fetch(endpoint, {
+      method: "POST", body: token, credentials: "omit", referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) return;
+    const {today, total} = await response.json();
+    if (![today, total].every(Number.isSafeInteger) || today < 1 || total < today) return;
+    const row = document.getElementById("home-visitors");
+    row.textContent = "오늘 방문자 " + today.toLocaleString("ko-KR") +
+      "명  ·  전체 방문자 " + total.toLocaleString("ko-KR") + "명";
+    row.hidden = false;
+  } catch {
+    // Keep the row hidden if storage or the counter is unavailable.
+  }
+})();
+</script>
