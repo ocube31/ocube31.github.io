@@ -4,6 +4,10 @@
 @import "minima";
 
 /* ===== 기본 ===== */
+:root {
+  --post-card-background: rgba(255, 255, 255, 0.28);
+}
+
 body {
   margin: 0;
   background: #f5efe6;
@@ -322,7 +326,7 @@ body.loaded #floating-stars {
   padding: 22px 20px;
   text-decoration: none;
   color: #2f2f2f;
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--post-card-background);
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 16px;
   backdrop-filter: blur(2px);
